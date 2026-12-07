@@ -22,7 +22,7 @@
     "shared:test": "pnpm --filter @volleykit/shared run test"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.1",
+    "@changesets/changelog-github": "^2.0.0",
     "@changesets/cli": "^3.0.3",
     "@tanstack/react-query": "^5.107.1",
     "@types/react": "^19.3.0",
