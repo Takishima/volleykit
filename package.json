@@ -37,7 +37,7 @@
   "pnpm": {
     "overrides": {
       "ojp-sdk-next>axios": "^1.18.0",
-      "ojp-sdk-next>fast-xml-parser": "^5.11.1"
+      "ojp-sdk-next>fast-xml-parser": "^5.12.1"
     },
     "onlyBuiltDependencies": [
       "esbuild",
