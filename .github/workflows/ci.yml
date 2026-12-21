@@ -441,7 +441,7 @@ jobs:
           name: web-app-dist
           path: packages/web/dist
       - name: Run Lighthouse CI
-        uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # v13.8.0
+        uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # 13.8.0
         with:
           uploadArtifacts: true
           configPath: ./packages/web/lighthouserc.json
