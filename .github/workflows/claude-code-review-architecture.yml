@@ -101,5 +101,17 @@ jobs:
           claude_args: |
             --model opus
             --allowedTools "Bash(gh issue view:*),Bash(gh search:*),Bash(gh issue list:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr list:*)"
+      - name: Report why Claude failed
+        # The action hides Claude's output, so a run the API rejects (expired
+        # CLAUDE_CODE_OAUTH_TOKEN, usage limit) shows only "is_error:true".
+        # The result text of such a run is the API's error message.
+        if: failure() && steps.architecture-review.outputs.execution_file != ''
+        env:
+          EXECUTION_FILE: ${{ steps.architecture-review.outputs.execution_file }}
+        run: |
+          REASON=$(jq -r '[.[]? | select(.type? == "result" and .is_error == true) | .result | strings] | last // empty' "$EXECUTION_FILE" | tr '\r\n' '  ' | cut -c1-500) || true
+          if [ -n "$REASON" ]; then
+            echo "::error title=Claude run failed::$REASON"
+          fi
     outputs:
       guidelines_changed: ${{ steps.check-skip.outputs.guidelines_changed }}
