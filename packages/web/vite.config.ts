@@ -676,6 +676,14 @@ export default defineConfig(({ mode }) => {
         // `import { __extends } from "tslib"`. Point directly to the ESM file.
         tslib: path.resolve(__dirname, '../../node_modules/tslib/tslib.es6.js'),
       },
+      // Bundle a single zod copy. @volleykit/shared is compiled from source, so its
+      // `zod` import resolves from packages/shared, which can land on a different
+      // version than this package's whenever the lockfile holds two (a transitive
+      // dependency pinning its own, e.g. miniflare) - notably in CI, where
+      // packages/shared/node_modules is not in the cache and the lookup falls
+      // through to whichever version pnpm hoisted to the root. Two copies double
+      // the validation chunk (+23 kB gzipped) and split zod's class identities.
+      dedupe: ['zod'],
       // Fix dual package hazard with react-router in Node v22.12+
       // See: https://github.com/vitest-dev/vitest/issues/7692
       conditions: ['module-sync'],
