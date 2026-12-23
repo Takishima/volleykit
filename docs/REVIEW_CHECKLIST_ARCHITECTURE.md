@@ -1,10 +1,10 @@
 # Architecture Review Checklist
 
-Single source of truth for the Architecture Claude Code Review. This file is automatically loaded by the architecture review hook.
+Single source of truth for architecture findings in automated PR review. Reviewer setup: see [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md#reviewer-setup).
 
 ## Focus Areas
 
-This reviewer focuses exclusively on **code architecture and separation of concerns**. It does NOT review naming conventions, accessibility, i18n, or security — those are handled by the primary Code Review.
+This checklist covers **code architecture and separation of concerns** only. Naming conventions, accessibility, i18n, and security are covered by [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md); one review applies both files.
 
 ## Monorepo Boundary Violations (Must Flag)
 
@@ -126,35 +126,13 @@ Components → Hooks → API/Stores → Utils
 - Flag utils importing from hooks or components
 - Flag API layer importing from components
 
-## Review Output Format
+## Finding Categories
 
-```markdown
-## Architecture Review
-
-**Review type:** [Initial review | Re-review after changes]
-
-### Summary
-
-[1-2 sentence overview of architectural health]
-
-### Issues Found
-
-[List issues with file:line references and category tags, or "No issues found"]
-
-Categories: `[boundary]` `[separation]` `[structure]` `[adapter]` `[organization]`
-
-### Fixed Since Last Review (re-reviews only)
-
-[List resolved issues, or omit section for initial reviews]
-
-### Recommendations
-
-[Optional suggestions for architectural improvements]
-```
+Start each architecture finding with its category tag: `[boundary]` `[separation]` `[structure]` `[adapter]` `[organization]`
 
 ## Re-Review Guidelines
 
-When `EVENT TYPE` is `synchronize`:
+On every review of a PR after the first:
 
 - DO NOT repeat issues still present — reference briefly
 - DO acknowledge fixed issues with "Fixed: [issue]"
@@ -166,6 +144,6 @@ When `EVENT TYPE` is `synchronize`:
 Each review round costs a full fix-push-review cycle. The goal of a re-review is to converge, not to find something:
 
 - **Scope**: review only the commits pushed since your last review, plus regressions of issues you flagged. Do NOT raise new findings on code unchanged since the last round — that code was already reviewed.
-- **Severity floor**: on the first re-review, flag `bug` and `risk` only from unchanged code; from the second re-review onward, flag `bug` only, anywhere. Structural preferences found late (file splits, extraction suggestions, tidier job layouts) are omitted, not listed — at most a one-line "optional follow-up" note in Recommendations.
+- **Severity floor** (Pullfrog's [P0/P1/P2 scale](https://pullfrog.com/docs/pr-reviews#severity)): on the first re-review, flag only defects (P0-P2) from unchanged code; from the second re-review onward, flag P0 and P1 only, anywhere. Structural preferences found late (file splits, extraction suggestions, tidier job layouts) are omitted, not listed — at most a one-line "optional follow-up" note in the review summary.
 - **Respect recorded decisions**: if a commit message or PR comment documents a suggestion as "Not taken" with a rationale, do not re-raise it unless you can show the rationale is factually wrong (e.g. a concrete failing case).
 - **Declare convergence**: "No issues found" is a successful review. If your remaining findings are judgment calls with defensible alternatives on both sides, say so and stop instead of listing them.

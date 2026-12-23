@@ -1,6 +1,6 @@
 # Create PR and Address Reviews
 
-Open a PR for the current branch and address Claude Code Review comments (both code quality and architecture reviews).
+Open a PR for the current branch and address the findings of its [Pullfrog review](https://pullfrog.com/docs/pr-reviews) (one review covers code quality and architecture).
 
 ## Prerequisites
 
@@ -10,12 +10,12 @@ Open a PR for the current branch and address Claude Code Review comments (both c
 
 ## Convergence Rules (read before any fix round)
 
-Both reviewers re-run on EVERY push to the PR — the `fix(review):` / `fix(ci):` prefixes do NOT suppress re-review; they only mark the commit's purpose. So each push costs a full review round. To keep rounds low:
+Pullfrog re-reviews EVERY push to the PR — the `fix(review):` / `fix(ci):` prefixes do NOT suppress re-review; they only mark the commit's purpose. So each push costs a full review round. To keep rounds low:
 
-1. **One push per round**: collect ALL fixes for a round (both reviews + CI) into commits locally, then push once. Never push fixes one by one.
+1. **One push per round**: collect ALL fixes for a round (review + CI) into commits locally, then push once. Never push fixes one by one.
 2. **No scope widening**: a review fix changes only what the finding requires. New gates, refactors, features, or cleanups a finding merely inspires go to a follow-up issue, not into this PR — widening creates fresh review surface and spawns new rounds.
-3. **Record "Not taken" decisions**: for each finding you deliberately don't implement, state the rationale in the commit message or a PR comment. Reviewers are instructed not to re-raise documented decisions.
-4. **Round cap**: from the third fix round onward, address only `bug`-severity findings; file everything else as a follow-up issue and say so in a PR comment. If reviews stop converging (each fix draws a new or reshaped finding), stop pushing, summarize the open judgment calls in one PR comment, and hand the decision to the user.
+3. **Record "Not taken" decisions**: for each finding you deliberately don't implement, state the rationale in the commit message or a PR comment. The reviewer is instructed not to re-raise documented decisions.
+4. **Round cap**: from the third fix round onward, address only P0 and P1 findings (the inline comments); file everything else as a follow-up issue and say so in a PR comment. If reviews stop converging (each fix draws a new or reshaped finding), stop pushing, summarize the open judgment calls in one PR comment, and hand the decision to the user.
 
 ## Steps
 
@@ -68,38 +68,43 @@ EOF
 REMOTE=$(git remote get-url origin); if [[ "$REMOTE" =~ github\.com[:/]([^/]+)/([^/.]+) ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; elif [[ "$REMOTE" =~ /git/([^/]+)/([^/]+)$ ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; fi; jq -n --arg title "PR_TITLE_HERE" --arg body "$BODY" "{title: \$title, body: \$body}" | curl -s -X PATCH -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$OWNER/$REPO/pulls/PR_NUMBER_HERE" -d @- | jq "{number, html_url}"'
 ```
 
-### Step 4: Wait for Claude Code Reviews
+### Step 4: Wait for the Pullfrog Review
 
-Inform the user that two reviewers will run (Code Quality + Architecture), then wait 1 minute 30 seconds:
+Pullfrog reviews the PR when it opens and re-reviews each push. Its run is dispatched against `main`, so it is not among the PR's workflow runs; the `pullfrog` check on the head commit reports its state instead.
 
-```bash
-sleep 90
-```
-
-### Step 5: Fetch Review Comments (with retry)
-
-Fetch ALL review comments from Claude (both code quality and architecture reviews):
+Inform the user that the Pullfrog review is running, then wait 2 minutes:
 
 ```bash
-bash -c 'REMOTE=$(git remote get-url origin); if [[ "$REMOTE" =~ github\.com[:/]([^/]+)/([^/.]+) ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; elif [[ "$REMOTE" =~ /git/([^/]+)/([^/]+)$ ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; fi; curl -s -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$OWNER/$REPO/issues/PR_NUMBER_HERE/comments" | jq "[.[] | select(.user.login == \"claude[bot]\") | {id, created_at, body}] | sort_by(.created_at)"'
+sleep 120
 ```
 
-Identify the two most recent comments:
-
-- **Code Quality Review**: contains `## Claude Code Review` header
-- **Architecture Review**: contains `## Architecture Review` header
-
-If fewer than 2 review comments are found or either review is missing, wait 1 more minute and retry:
+Then read the check:
 
 ```bash
-sleep 60
+bash -c 'SHA=$(git rev-parse HEAD); REMOTE=$(git remote get-url origin); if [[ "$REMOTE" =~ github\.com[:/]([^/]+)/([^/.]+) ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; elif [[ "$REMOTE" =~ /git/([^/]+)/([^/]+)$ ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; fi; curl -s -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$OWNER/$REPO/commits/$SHA/check-runs?check_name=pullfrog" | jq "[.check_runs[] | {name, status, conclusion, html_url}]"'
 ```
+
+- `status` is not `completed`: wait 2 minutes and retry (max 5 retries).
+- `conclusion` is `failure`, `cancelled` or `timed_out`: the run posted no review. Tell the user, link `html_url`, and continue with CI only (Step 6).
+- No `pullfrog` check after the retries: no review started (Pullfrog app not installed, **Review PRs** automation off, or the PR is skipped as a draft or bot PR). Tell the user and continue with CI only (Step 6).
+
+### Step 5: Fetch the Review
+
+Fetch Pullfrog's reviews on the PR:
 
 ```bash
-bash -c 'REMOTE=$(git remote get-url origin); if [[ "$REMOTE" =~ github\.com[:/]([^/]+)/([^/.]+) ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; elif [[ "$REMOTE" =~ /git/([^/]+)/([^/]+)$ ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; fi; curl -s -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$OWNER/$REPO/issues/PR_NUMBER_HERE/comments" | jq "[.[] | select(.user.login == \"claude[bot]\") | {id, created_at, body}] | sort_by(.created_at)"'
+bash -c 'REMOTE=$(git remote get-url origin); if [[ "$REMOTE" =~ github\.com[:/]([^/]+)/([^/.]+) ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; elif [[ "$REMOTE" =~ /git/([^/]+)/([^/]+)$ ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; fi; curl -s -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$OWNER/$REPO/pulls/PR_NUMBER_HERE/reviews?per_page=100" | jq "[.[] | select(.user.login == \"pullfrog[bot]\") | {id, state, commit_id, submitted_at, body}] | sort_by(.submitted_at)"'
 ```
 
-If still missing reviews after retry, proceed with whatever reviews are available. Inform the user about any missing reviews.
+Fetch its inline comments:
+
+```bash
+bash -c 'REMOTE=$(git remote get-url origin); if [[ "$REMOTE" =~ github\.com[:/]([^/]+)/([^/.]+) ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; elif [[ "$REMOTE" =~ /git/([^/]+)/([^/]+)$ ]]; then OWNER=${BASH_REMATCH[1]}; REPO=${BASH_REMATCH[2]}; fi; curl -s -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$OWNER/$REPO/pulls/PR_NUMBER_HERE/comments?per_page=100" | jq "[.[] | select(.user.login == \"pullfrog[bot]\") | {id, pull_request_review_id, path, line, in_reply_to_id, body}]"'
+```
+
+The review for this round is the newest one whose `commit_id` is the current head SHA; its inline comments are those whose `pull_request_review_id` is that review's `id`.
+
+A completed `pullfrog` check with no review for the head SHA means the re-review found nothing new to review. Treat it as "no findings".
 
 ### Step 6: Check CI Status
 
@@ -113,29 +118,28 @@ If checks are still `in_progress`, wait 2 minutes and retry (max 5 retries).
 
 Record any failed checks (`conclusion: "failure"`) to address in Step 9.
 
-### Step 7: Parse and Address Review Issues
+### Step 7: Parse and Address Review Findings
 
-Address issues from BOTH reviews:
+A Pullfrog review carries its findings in two places:
 
-**Code Quality Review** (`## Claude Code Review`):
-From the review comment body, find the `### Issues Found` section.
+- **Inline comments**: P0 and P1 findings, each on a `path` and `line`. A small fix may come as a GitHub ` ```suggestion ` block — apply it by editing the file locally, not through the GitHub UI.
+- **Review body**: a one-line verdict on the approach, a summary, and a **Non-blocking** list of P2 findings.
 
-**Architecture Review** (`## Architecture Review`):
-From the review comment body, find the `### Issues Found` section. Issues are tagged with categories: `[boundary]` `[separation]` `[structure]` `[adapter]` `[organization]`.
+Architecture findings start with a category tag: `[boundary]` `[separation]` `[structure]` `[adapter]` `[organization]`.
 
-Format: `1. **\`file.ts:123\` - Description\*\*`
+A re-review covers only the commits pushed since the previous review. Findings from earlier reviews that were neither fixed nor recorded as "Not taken" are still open.
 
-For each issue across both reviews:
+For each finding:
 
 1. Read the file at the specified line
 2. Understand and implement the fix
-3. Move to next issue
+3. Move to next finding
 
-If both reviews say "No issues found" or "LGTM", skip to Step 9 (or Step 10 if no CI failures).
+If the review has no inline comments and no **Non-blocking** list, or there is no review for the head SHA, skip to Step 9 (or Step 10 if no CI failures).
 
 ### Step 8: Commit Review Fixes (don't push yet)
 
-After addressing ALL review issues:
+After addressing ALL review findings:
 
 ```bash
 git add -A && git commit -m "fix(review): address PR review comments"
@@ -143,7 +147,7 @@ git add -A && git commit -m "fix(review): address PR review comments"
 
 Do NOT push yet - wait until CI fixes are also committed (Convergence Rule 1: one push per round).
 
-The `fix(review):` prefix marks the commit's purpose; it does NOT prevent re-review — the next push triggers both reviewers again.
+The `fix(review):` prefix marks the commit's purpose; it does NOT prevent re-review — the next push triggers a re-review.
 
 ### Step 9: Fix CI Failures (if any)
 
@@ -218,20 +222,20 @@ If any check fails, return to Step 9 to fix and push again.
 
 ### Step 12: Handle Re-Review Rounds
 
-Each push in Step 10 triggered a fresh review round. Repeat Steps 5-11 for the new review comments, applying the Convergence Rules:
+Each push in Step 10 triggered a fresh review round. Repeat Steps 4-11 for the new review, applying the Convergence Rules:
 
 - Round 2: address all severities, one push.
-- Round 3+: address `bug` findings only; file the rest as follow-up issues and note it in a PR comment.
+- Round 3+: address P0 and P1 findings only; file the rest as follow-up issues and note it in a PR comment.
 - Not converging (fixes keep drawing new or reshaped findings): stop pushing, summarize open judgment calls in one PR comment, hand the decision to the user.
 
 ## Output
 
 - `Created PR #N: <url>` or `Updated PR #N: <url>`
-- `Waiting 1m30s for review...`
-- `Retrying in 1 minute...` (if no review found)
+- `Waiting 2m for Pullfrog review...`
+- `Retrying in 2 minutes...` (if the review is still running)
 - `Checking CI status...`
 - `CI failing: <check_name>` or `CI passing`
-- `Addressing N review issues...` or `No issues found`
+- `Addressing N review findings...` or `No findings`
 - `Committed review fixes`
 - `Fixing CI failures...` or `No CI failures to fix`
 - `Committed CI fixes`

@@ -10,9 +10,12 @@
 # - Actions are pinned to a commit SHA (zizmor `unpinned-uses`); Dependabot
 #   bumps them. The template uses `actions/checkout@v6` and
 #   `pullfrog/pullfrog@v0`.
-# - `push: disabled`: Pullfrog is introduced as a reviewer only. Reviews post
-#   through the Pullfrog app, not `git push`. Switch to `restricted` to let it
-#   push feature branches.
+# - `push: disabled`: Pullfrog is the PR reviewer here and nothing else.
+#   Reviews post through the Pullfrog app, not `git push`. Switch to
+#   `restricted` to let it push feature branches.
+#
+# Review rules: docs/REVIEW_CHECKLIST.md (see "Reviewer Setup" there for the
+# console instructions that point Pullfrog at them).
 name: Pullfrog
 run-name: ${{ inputs.name || github.workflow }}
 on:

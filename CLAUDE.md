@@ -50,7 +50,7 @@ Never validate with raw `pnpm run lint` / `pnpm test` / `pnpm run build`; those
 results are not cached and get re-run at commit time. Use `scripts/validate.sh`
 (or `/lint`, `/test`, `/build`).
 
-Use `/pr-review` to create PR and auto-fix Claude Code Review issues.
+Use `/pr-review` to create PR and auto-fix Pullfrog review findings.
 
 ## Project Structure
 
