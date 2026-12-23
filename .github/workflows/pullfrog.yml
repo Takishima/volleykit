@@ -1,0 +1,48 @@
+# PULLFROG ACTION — DO NOT EDIT EXCEPT WHERE INDICATED
+#
+# Template: https://pullfrog.com/docs/getting-started (manual workflow setup).
+# The Pullfrog GitHub App dispatches this workflow against the default branch;
+# it never runs on `pull_request`, so a fork cannot change what it executes.
+# Which events start a run (PR review, re-review, @pullfrog mentions) is set
+# in the Pullfrog console, not here.
+#
+# Deviations from the template, all to match this repository's rules:
+# - Actions are pinned to a commit SHA (zizmor `unpinned-uses`); Dependabot
+#   bumps them. The template uses `actions/checkout@v6` and
+#   `pullfrog/pullfrog@v0`.
+# - `push: disabled`: Pullfrog is introduced as a reviewer only. Reviews post
+#   through the Pullfrog app, not `git push`. Switch to `restricted` to let it
+#   push feature branches.
+name: Pullfrog
+run-name: ${{ inputs.name || github.workflow }}
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        type: string
+        description: Agent prompt
+      name:
+        type: string
+        description: Run name
+
+permissions:
+  contents: read
+
+jobs:
+  pullfrog:
+    runs-on: ubuntu-latest
+    permissions:
+      # OIDC: exchanged by Pullfrog for a repo-scoped, short-lived app token
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Run agent
+        uses: pullfrog/pullfrog@f2cf97d9c05bcc00723ad56c01c155543469dea6 # v0.1.196
+        with:
+          prompt: ${{ inputs.prompt }}
+          push: disabled
