@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZcnKtK+ApFVxMs8PVRJhwvTwMxdWVYTefmdmVZz9h6w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://volleymanager.volleyball.ch https://volleykit-proxy.takishima.workers.dev https://nominatim.openstreetmap.org https://api3.geo.admin.ch https://api.opentransportdata.swiss https://api.volleykit.ch https://volleykit-proxy.ngn-damien.workers.dev; connect-src 'self' https://volleymanager.volleyball.ch https://volleykit-proxy.takishima.workers.dev https://nominatim.openstreetmap.org https://api3.geo.admin.ch https://api.opentransportdata.swiss https://api.volleykit.ch https://volleykit-proxy.ngn-damien.workers.dev; object-src 'self' blob:; base-uri 'self'; form-action 'self'" />
+    <link rel="icon" href="/pr-1259/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/pr-1259/favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/pr-1259/apple-touch-icon-180x180.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#b2e600" />
+    <meta name="description" content="VolleyKit - Swiss Volleyball Referee Management PWA" />
+
+    <!-- Resource hints for faster API connections -->
+    <link rel="preconnect" href="https://volleymanager.volleyball.ch" crossorigin="use-credentials" />
+    <link rel="dns-prefetch" href="https://volleymanager.volleyball.ch" />
+
+    <!-- iOS PWA support -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="VolleyKit" />
+
+    <title>VolleyKit</title>
+  <script>
+    // GitHub Pages SPA redirect restoration
+    // If we were redirected from 404.html, restore the intended path
+    (function() {
+      const redirectPath = sessionStorage.getItem('redirectPath');
+      if (redirectPath) {
+        sessionStorage.removeItem('redirectPath');
+        history.replaceState(null, '', redirectPath);
+      }
+    })();
+  </script>
+    <script type="module" crossorigin src="/pr-1259/assets/index-D8KumJlj.js"></script>
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-cropper-BgXscf3j.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-react-vendor-EJHCs43C.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-normalizeDates-jRNjc1Yj.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-buildMatchPatternFn-CkJFfeP8.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-format-C3-ktf1t.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-date-helpers-BT_rL49B.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-validation-3wqxkFwu.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-state-xF1VH1FI.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-logger-BUxmblJC.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-auth-D5s87_MU.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-router-CSftLhk2.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-preload-helper-DgyRl9YV.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-language-CQ4PtnqW.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-useTranslation-rrCA-DTS.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-icons-D0_UGkRk.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-queryKeys-C2f2sE6O.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-constants-CBQdqkzk.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-constants-BysF1Pns.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-triangle-exclamation-point-DGmGELPw.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-Button-CB1O1Cs1.js">
+    <link rel="modulepreload" crossorigin href="/pr-1259/assets/chunk-LoadingSpinner-CgMly-t8.js">
+    <link rel="stylesheet" crossorigin href="/pr-1259/assets/index-DLlNKA_C.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

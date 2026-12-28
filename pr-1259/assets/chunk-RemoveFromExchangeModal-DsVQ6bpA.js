@@ -1,0 +1,1 @@
+import{n as e,t}from"./chunk-react-vendor-EJHCs43C.js";import{t as n}from"./chunk-ExchangeConfirmationModal-CfUqAufZ.js";var r=e(),i=t();function a(e){let t=r.c(2),a;return t[0]===e?a=t[1]:(a=i.jsx(n,{...e,variant:`remove`}),t[0]=e,t[1]=a),a}export{a as RemoveFromExchangeModal};
