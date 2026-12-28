@@ -16,7 +16,7 @@
   "dependencies": {
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
@@ -26,10 +26,10 @@
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-better-tailwindcss": "^4.12.0",
-    "knip": "^6.56.0",
+    "knip": "^6.57.0",
     "pagefind": "^1.6.0",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.76.0"
   }
 }
